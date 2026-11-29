@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heatmap Normalization Demo</title>
+<style>
+  :root{
+    --ink:#161a24; --muted:#5b6270; --line:#d7dde6; --bg:#f5f7fa; --card:#ffffff;
+    --primary:#0f6b8c; --radius:10px; --shadow:0 6px 20px rgba(16,24,40,0.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;padding:32px 20px}
+  .wrap{max-width:900px;margin:0 auto}
+  header{text-align:center;margin-bottom:28px}
+  h1{font-size:26px;font-weight:800;margin-bottom:6px;letter-spacing:-0.4px}
+  .sub{color:var(--muted);font-size:14px;max-width:640px;margin:0 auto}
+  .controls{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:26px}
+  .ctrl-group{display:flex;flex-direction:column;gap:6px}
+  .ctrl-group label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+  select,button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  button{cursor:pointer;font-weight:600}
+  button.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+  button.primary:hover{filter:brightness(.95)}
+  .matrix-wrap{overflow-x:auto}
+  table.matrix{border-collapse:separate;border-spacing:6px}
+  table.matrix th,table.matrix td{text-align:center;padding:12px 8px;border-radius:8px;font-weight:700;font-size:12.5px;white-space:nowrap}
+  table.matrix th{background:#eef2f6;color:var(--muted);font-size:11px;text-transform:uppercase;border:none}
+  table.matrix td.rowhead{text-align:left;background:#fff;color:var(--ink);border:none;font-size:12px}
+  .cell{width:46px;height:46px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;transition:background .3s,color .3s}
+  .cell .val{pointer-events:none}
+  .legend{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .swatch{width:26px;height:26px;border-radius:6px;display:inline-block}
+  .scale-bar{height:8px;border-radius:4px;flex:1;min-width:120px}
+  .seq{background:linear-gradient(90deg,#f7fbff,#08306b)}
+  .div{background:linear-gradient(90deg,#2166ac,#f7f7f7,#b2182b)}
+  .note{margin-top:18px;font-size:13px;color:var(--muted);line-height:1.6}
+  .note b{color:var(--ink)}
+  .explainer{margin-top:26px;padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow)}
+  .explainer p{margin:0 0 10px;font-size:13.5px;line-height:1.6;color:var(--ink)}
+  .explainer p:last-child{margin-bottom:0}
+  .explainer b{color:var(--primary)}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .badge{font-size:11px;padding:4px 10px;border-radius:12px;border:1px solid var(--line);color:var(--muted);font-weight:600;background:#fff}
+  .badge.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  @media(max-width:640px){body{padding:16px 12px}.controls{flex-direction:column;align-items:stretch}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Heatmap Normalization Demo</h1>
+    <p class="sub">Switch normalization modes to see how color changes when columns have different scales.</p>
+  </header>
+
+  <div class="badges">
+    <span class="badge active" id="badge-colminmax">Column min-max [0,1]</span>
+    <span class="badge" id="badge-zscore">Column z-score</span>
+    <span class="badge" id="badge-row">Row min-max [0,1]</span>
+    <span class="badge" id="badge-raw">Raw values</span>
+  </div>
+
+  <div class="controls">
+    <div class="ctrl-group">
+      <label>Normalization</label>
+      <select id="mode">
+        <option value="colminmax">Column min-max [0,1]</option>
+        <option value="zscore">Column z-score</option>
+        <option value="rowminmax">Row min-max [0,1]</option>
+        <option value="raw">Raw values</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label>Colormap</label>
+      <select id="cmap">
+        <option value="seq">Sequential (light→dark)</option>
+        <option value="div">Diverging (centered)</option>
+      </select>
+    </div>
+    <div class="ctrl-group" style="flex:1;justify-content:flex-end">
+      <button class="primary" id="btnRandom">Randomize data</button>
+    </div>
+  </div>
+
+  <div class="matrix-wrap">
+    <table class="matrix" id="matrix"></table>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="explainer">
+    <p class="note"><b>What you&rsquo;re seeing:</b> Each column uses a different scale &mdash; response time runs 80&ndash;430 seconds, satisfaction is 1&ndash;5, NPS runs &minus;100 to 100, and so on. Plot them <i>raw</i>, and the biggest numbers hog the color scale while everything else washes out.</p>
+    <p class="note"><b>Normalize column-wise</b> (min-max or z-score): every column is rescaled independently, so color shows where a cell stands <i>relative to its own column</i> &mdash; not its absolute size. Min-max preserves rank; z-score shows how far above/below the column average each cell is (use a diverging colormap so zero is neutral).</p>
+    <p class="note"><b>Normalize row-wise</b> (row min-max): each row is rescaled on its own, so color compares columns <i>within that row</i> &mdash; useful for spotting a single team&rsquo;s personal highs and lows across metrics.</p>
+    <p class="note"><b>Raw mode</b> keeps absolute values &mdash; only use it when every column already shares the same unit and scale.</p>
+  </div>
+</div>
+
+<script>
+  const ROWS = 6, COLS = 5;
+  const rowNames = ["Alpha","Beta","Gamma","Delta","Epsilon","Zeta"];
+  const colNames = ["Response time (s)","Satisfaction (1-5)","Errors / wk","NPS","Tasks / day"];
+  // Different scales per column to force the normalization issue
+  const colSpec = [
+    {min:80,max:430,dec:0},
+    {min:2.8,max:4.6,dec:1},
+    {min:1,max:15,dec:0},
+    {min:-100,max:100,dec:0},
+    {min:10,max:120,dec:0},
+  ];
+
+  let data = [];
+  function genData(){
+    data = Array.from({length:ROWS},()=>
+      colSpec.map(s=>Number((Math.random()*(s.max-s.min)+s.min).toFixed(s.dec)))
+    );
+  }
+  genData();
+
+  const modeEl=document.getElementById('mode'), cmapEl=document.getElementById('cmap');
+  const matrixEl=document.getElementById('matrix'), legendEl=document.getElementById('legend');
+  const badges={colminmax:document.getElementById('badge-colminmax'),zscore:document.getElementById('badge-zscore'),row:document.getElementById('badge-row'),raw:document.getElementById('badge-raw')};
+
+  function setBadge(m){Object.values(badges).forEach(b=>b.classList.remove('active')); badges[m]&&badges[m].classList.add('active');}
+
+  function normalize(mat, mode){
+    const R=mat.length, C=mat[0].length;
+    const out=Array.from({length:R},()=>Array(C).fill(0));
+    const mins=Array(C).fill(0), maxs=Array(C).fill(0), means=Array(C).fill(0), stds=Array(C).fill(0);
+    if(mode==='colminmax'||mode==='zscore'){
+      for(let c=0;c<C;c++){
+        const col=mat.map(r=>r[c]);
+        const mn=Math.min(...col), mx=Math.max(...col), mean=col.reduce((a,b)=>a+b,0)/R;
+        const std=Math.sqrt(col.reduce((a,b)=>a+(b-mean)**2,0)/R)||1;
+        mins[c]=mn;maxs[c]=mx;means[c]=mean;stds[c]=std;
+      }
+      for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+        const v=mat[r][c];
+        out[r][c]=mode==='colminmax'?(maxs[c]===mins[c]?0.5:(v-mins[c])/(maxs[c]-mins[c])):(v-means[c])/stds[c];
+      }
+    }else if(mode==='rowminmax'){
+      for(let r=0;r<R;r++){
+        const row=mat[r];const mn=Math.min(...row),mx=Math.max(...row);
+        for(let c=0;c<C;c++)out[r][c]=mx===mn?0.5:(row[c]-mn)/(mx-mn);
+      }
+    }else{
+      for(let r=0;r<R;r++)for(let c=0;c<C;c++)out[r][c]=mat[r][c];
+    }
+    return out;
+  }
+
+  function colorFor(n, cmap){
+    if(cmap==='div'){
+      // diverging: clamp to [-3,3], map blue-white-red
+      const t=Math.max(-3,Math.min(3,n))/6+0.5;
+      // simple blue-white-red interpolation
+      if(t<0.5){
+        const x=t*2;
+        return `rgb(${Math.round(33+(245-33)*x)},${Math.round(102+(247-102)*x)},${Math.round(172+(247-172)*x)})`;
+      }else{
+        const x=(t-0.5)*2;
+        return `rgb(${Math.round(247+(178-247)*x)},${Math.round(247+(24-247)*x)},${Math.round(247+(24-247)*x)})`;
+      }
+    }else{
+      const t=Math.max(0,Math.min(1,n));
+      return `rgb(${Math.round(247-(247-8)*t)},${Math.round(251-(251-48)*t)},${Math.round(255-(255-107)*t)})`;
+    }
+  }
+
+  function render(){
+    const mode=modeEl.value, cmap=cmapEl.value;
+    const normed=normalize(data,mode);
+    setBadge(mode);
+    // header row
+    let html='<tr><th class="rowhead">Metric</th>';
+    colNames.forEach(c=>html+=`<th>${c}</th>`);
+    html+='</tr>';
+    // body rows
+    for(let r=0;r<ROWS;r++){
+      html+=`<tr><td class="rowhead">${rowNames[r]}</td>`;
+      for(let c=0;c<COLS;c++){
+        const raw=data[r][c], n=normed[r][c];
+        const bg=colorFor(n,cmap);
+        const txt = mode==='raw'?raw.toFixed(colSpec[c].dec):n.toFixed(2);
+        const contrast = cmap==='div' ? '#161a24' : '#fff';
+        html+=`<td style="background:${bg};color:${contrast}"><span class="val">${txt}</span></td>`;
+      }
+      html+='</tr>';
+    }
+    matrixEl.innerHTML=html;
+    // legend
+    if(cmap==='div'){
+      legendEl.innerHTML='<div style="font-size:11px;color:var(--muted);margin-bottom:4px">Z-score / diverging scale: blue = below average, red = above</div><div class="scale-bar div"></div>';
+    }else if(mode==='raw'){
+      legendEl.innerHTML='<div style="font-size:11px;color:var(--muted);margin-bottom:4px">Raw value scale (per column max)</div><div class="scale-bar seq"></div>';
+    }else{
+      legendEl.innerHTML='<div style="font-size:11px;color:var(--muted);margin-bottom:4px">Scaled 0→1 across column</div><div class="scale-bar seq"></div>';
+    }
+  }
+
+  document.getElementById('btnRandom').onclick=()=>{genData();render();};
+  modeEl.onchange=render;
+  cmapEl.onchange=render;
+  render();
+</script>
+</body>
+</html>

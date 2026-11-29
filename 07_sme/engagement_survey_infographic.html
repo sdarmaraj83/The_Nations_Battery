@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Engagement Survey — Results at a Glance</title>
+<style>
+  :root{
+    --ink:#161a24;
+    --muted:#5b6270;
+    --line:#d7dde6;
+    --bg:#f5f7fa;
+    --card:#ffffff;
+    --primary:#0f6b8c;
+    --primary-dark:#0b5570;
+    --accent:#e8a33d;
+    --green:#2e8b57;
+    --amber:#d98e04;
+    --red:#b3402e;
+    --radius:12px;
+    --shadow:0 6px 20px rgba(16,24,40,0.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:40px 20px 60px}
+  header{text-align:center;margin-bottom:44px}
+  .kicker{
+    display:inline-block;font-size:12px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--primary);font-weight:700;margin-bottom:8px;padding:4px 10px;
+    border-radius:20px;background:#e3f0f6;border:1px solid #b9d7e5;
+  }
+  h1{font-size:34px;font-weight:800;letter-spacing:-0.4px;color:var(--ink);margin-bottom:6px}
+  h1 .accent{color:var(--primary)}
+  .sub{color:var(--muted);font-size:16px;max-width:620px;margin:0 auto}
+  .band{
+    display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap
+  }
+  .chip{
+    font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:20px;
+    background:#fff;border:1px solid var(--line);color:var(--ink)
+  }
+  .chip .val{font-size:15px}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:34px}
+  @media(max-width:768px){.grid{grid-template-columns:1fr}}
+
+  .card{
+    background:var(--card);border-radius:var(--radius);border:1px solid var(--line);
+    box-shadow:var(--shadow);padding:26px;display:flex;flex-direction:column;gap:16px
+  }
+  .card h2{
+    font-size:17px;font-weight:800;letter-spacing:-0.3px;display:flex;align-items:center;gap:8px
+  }
+  .card h2 .num{color:var(--primary)}
+  .sep{border:none;border-top:1px solid var(--line);height:1px}
+
+  /* Overview */
+  .overview{display:flex;gap:22px;flex-wrap:wrap;align-items:stretch}
+  .stat{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
+  .stat .lbl{font-size:11.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+  .stat .big{font-size:28px;font-weight:800;color:var(--ink)}
+  .stat .big .unit{font-size:15px;font-weight:600;color:var(--muted)}
+  .stat .mini{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .stat.bigscore{flex:1 1 260px;position:relative}
+  .gauge{
+    width:100%;height:10px;background:#e9eef3;border-radius:6px;overflow:hidden;margin-top:10px
+  }
+  .gauge-fill{
+    height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));
+    border-radius:6px;width:72%;transition:width .8s ease
+  }
+
+  /* Bars */
+  .bar-list{display:flex;flex-direction:column;gap:13px}
+  .bar-item{display:flex;flex-direction:column;gap:7px}
+  .bar-head{display:flex;justify-content:space-between;align-items:baseline}
+  .bar-head .lbl{font-size:13px;color:var(--ink);font-weight:600}
+  .bar-head .val{font-size:13px;font-weight:800;color:var(--muted);min-width:34px;text-align:right}
+  .bar-track{
+    height:9px;background:#eef2f6;border-radius:5px;overflow:hidden
+  }
+  .bar-fill{height:100%;border-radius:5px;transition:width .6s ease}
+  .fill-primary{background:var(--primary)}
+  .fill-accent{background:var(--accent)}
+  .fill-red{background:var(--red)}
+  .fill-green{background:var(--green)}
+  .scale{font-size:11px;color:var(--muted);margin-top:4px}
+
+  /* Diverging sentiment */
+  .sentiment{display:flex;gap:16px;align-items:flex-end;height:120px}
+  .seg{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .seg .body{width:100%;height:100%;border-radius:8px 8px 0 0;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+  .seg .fill{height:0%;width:100%;transition:height .8s ease}
+  .seg.pos .fill{background:var(--green)}
+  .seg.neu .fill{background:var(--amber)}
+  .seg.neg .fill{background:var(--red)}
+  .seg .pct{font-size:15px;font-weight:800;color:var(--ink)}
+  .seg .lbl{font-size:11.5px;color:var(--muted);font-weight:700;text-align:center}
+  .axis{font-size:11px;color:var(--muted);margin-top:6px;text-align:center}
+
+  /* Heatmap */
+  .heat{width:100%;border-collapse:separate;border-spacing:6px}
+  .heat th,.heat td{
+    text-align:center;padding:12px 8px;border-radius:8px;font-size:12.5px;font-weight:700
+  }
+  .heat th{background:#eef2f6;color:var(--muted);font-size:11px;letter-spacing:.5px;text-transform:uppercase;border:none}
+  .heat td.dept{text-align:left;background:#fff;color:var(--ink);border:none;font-weight:600;font-size:12px;white-space:nowrap}
+  .cell{width:52px;height:52px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff}
+  .cell .delta{display:block;font-size:10px;font-weight:600;opacity:.85;margin-top:2px;white-space:nowrap}
+
+  /* Insights */
+  .insights{display:flex;flex-direction:column;gap:14px}
+  .insight{
+    display:flex;gap:14px;padding:16px;border:1px solid var(--line);border-radius:10px;background:#fff
+  }
+  .insight .tag{
+    flex-shrink:0;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;
+    font-weight:800;font-size:13px;color:#fff
+  }
+  .tag.do{background:var(--primary)}.tag.fix{background:var(--red)}.tag.watch{background:var(--amber)}
+  .insight .txt{font-size:13.5px;color:var(--ink)}
+  .insight .txt b{color:var(--primary-dark)}
+
+  footer{
+    margin-top:46px;padding:22px;border-top:1px solid var(--line);color:var(--muted);
+    font-size:12px;text-align:center
+  }
+
+  /* animate fills after load */
+  .animate .bar-fill,.animate .fill{animation:none}
+  body.loaded .animate .bar-fill,body.loaded .animate .fill{animation:grow 1s ease forwards}
+  @keyframes grow{from{height:0%;width:0%}to{height:100%;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Employee Engagement Survey &bull; 2026</div>
+    <h1>Results at a Glance <span class="accent">&mdash; beyond the average</span></h1>
+    <p class="sub">842 responses across 7 departments. Agreement scored on a 1&ndash;5 scale (Strongly Disagree &rarr; Strongly Agree).</p>
+    <div class="band">
+      <span class="chip">Overall score <span class="val">3.6 / 5.0</span></span>
+      <span class="chip">Engagement level <span class="val">Moderate</span></span>
+      <span class="chip">Response rate <span class="val">78%</span></span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Overview -->
+    <div class="card">
+      <h2><span class="num">01</span>Participation &amp; overall score</h2>
+      <div class="overview">
+        <div class="stat">
+          <div class="lbl">Total responses</div><div class="big">842</div><div class="mini">surveys submitted</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Response rate</div><div class="big">78%</div><div class="mini">of 1,080 invited</div>
+        </div>
+        <div class="stat bigscore">
+          <div class="lbl">Overall engagement score</div>
+          <div class="big">3.6 <span class="unit">/ 5.0</span></div>
+          <div class="gauge"><div class="gauge-fill" style="width:72%"></div></div>
+          <div class="mini">= 72% favorable average</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Participation by department -->
+    <div class="card">
+      <h2><span class="num">02</span>Responses by department</h2>
+      <div class="bar-list">
+        <div class="bar-item">
+          <div class="bar-head"><span class="lbl">Engineering</span><span class="val">210</span></div>
+          <div class="bar-track"><div class="bar-fill fill-primary" style="width:100%"></div></div>
+          <div class="scale">25% of all responses</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span class="lbl">Sales</span><span class="val">150</span></div>
+          <div class="bar-track"><div class="bar-fill fill-primary" style="width:71%"></div></div>
+          <div class="scale">18% of all responses</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span class="lbl">Customer Support</span><span class="val">120</span></div>
+          <div class="bar-track"><div class="bar-fill fill-primary" style="width:57%"></div></div>
+          <div class="scale">14% of all responses</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span class="lbl">Operations</span><span class="val">137</span></div>
+          <div class="bar-track"><div class="bar-fill fill-primary" style="width:65%"></div></div>
+          <div class="scale">16% of all responses</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span class="lbl">Marketing</span><span class="val">95</span></div>
+          <div class="bar-track"><div class="bar-fill fill-primary" style="width:45%"></div></div>
+          <div class="scale">11% of all responses</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span class="lbl">Finance</span><span class="val">70</span></div>
+          <div class="bar-track"><div class="bar-fill fill-primary" style="width:33%"></div></div>
+          <div class="scale">8% of all responses</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span class="lbl">HR</span><span class="val">60</span></div>
+          <div class="bar-track"><div class="bar-fill fill-primary" style="width:29%"></div></div>
+          <div class="scale">7% of all responses</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Top / bottom statements -->
+    <div class="card">
+      <h2><span class="num">03</span>What&rsquo;s working best</h2>
+      <div class="bar-list">
+        <div class="bar-item">
+          <div class="bar-head"><span class="lbl">&ldquo;I have the tools and resources I need to do my job well&rdquo;</span><span class="val">4.1</span></div>
+          <div class="bar-track"><div class="bar-fill fill-green" style="width:82%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span class="lbl">&ldquo;My manager supports my professional growth&rdquo;</span><span class="val">3.9</span></div>
+          <div class="bar-track"><div class="bar-fill fill-green" style="width:78%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span class="lbl">&ldquo;I understand how my work contributes to company goals&rdquo;</span><span class="val">3.8</span></div>
+          <div class="bar-track"><div class="bar-fill fill-green" style="width:76%"></div></div>
+        </div>
+        <div class="scale">Average agreement (1&ndash;5). Higher = stronger agreement.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="num">04</span>Where attention is needed</h2>
+      <div class="bar-list">
+        <div class="bar-item">
+          <div class="bar-head"><span class="lbl">&ldquo;I am satisfied with my compensation relative to my role&rdquo;</span><span class="val">2.9</span></div>
+          <div class="bar-track"><div class="bar-fill fill-red" style="width:58%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span class="lbl">&ldquo;There are clear career advancement opportunities here&rdquo;</span><span class="val">3.0</span></div>
+          <div class="bar-track"><div class="bar-fill fill-red" style="width:60%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span class="lbl">&ldquo;My workload is manageable and sustainable&rdquo;</span><span class="val">3.1</span></div>
+          <div class="bar-track"><div class="bar-fill fill-red" style="width:62%"></div></div>
+        </div>
+        <div class="scale">Average agreement (1&ndash;5). Lower = weaker agreement.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:34px">
+    <h2><span class="num">05</span>Sentiment distribution across all responses</h2>
+    <div class="sentiment animate">
+      <div class="seg pos">
+        <div class="body"><div class="fill" style="height:58%"></div></div>
+        <div class="pct">58%</div><div class="lbl">Positive<br>(Agree / Strongly Agree)</div>
+      </div>
+      <div class="seg neu">
+        <div class="body"><div class="fill" style="height:27%"></div></div>
+        <div class="pct">27%</div><div class="lbl">Neutral</div>
+      </div>
+      <div class="seg neg">
+        <div class="body"><div class="fill" style="height:15%"></div></div>
+        <div class="pct">15%</div><div class="lbl">Negative<br>(Disagree / Strongly Disagree)</div>
+      </div>
+    </div>
+    <div class="axis">Share of all statement responses &bull; positive &minus; negative = +43 net sentiment</div>
+  </div>
+
+  <div class="card" style="margin-top:34px">
+    <h2><span class="num">06</span>Department &times; statement heatmap (avg score)</h2>
+    <table class="heat">
+      <thead>
+        <tr>
+          <th>Department</th>
+          <th>Tools &amp; resources</th>
+          <th>Manager support</th>
+          <th>Compensation</th>
+          <th>Workload</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="dept">Engineering</td><td><div class="cell" style="background:#1f8a5c">4.3<span class="delta">+0.7</span></div></td><td><div class="cell" style="background:#2e8b57">4.0<span class="delta">+0.4</span></div></td><td><div class="cell" style="background:#d98e04">3.1<span class="delta">-0.5</span></div></td><td><div class="cell" style="background:#b3402e">2.9<span class="delta">-0.7</span></div></td></tr>
+        <tr><td class="dept">Sales</td><td><div class="cell" style="background:#2e8b57">3.9<span class="delta">+0.3</span></div></td><td><div class="cell" style="background:#2e8b57">3.8<span class="delta">+0.2</span></div></td><td><div class="cell" style="background:#d98e04">3.0<span class="delta">-0.6</span></div></td><td><div class="cell" style="background:#b3402e">2.8<span class="delta">-0.8</span></div></td></tr>
+        <tr><td class="dept">Customer Support</td><td><div class="cell" style="background:#d98e04">3.2<span class="delta">-0.4</span></div></td><td><div class="cell" style="background:#2e8b57">3.7<span class="delta">+0.1</span></div></td><td><div class="cell" style="background:#b3402e">2.7<span class="delta">-0.9</span></div></td><td><div class="cell" style="background:#b3402e">2.6<span class="delta">-1.0</span></div></td></tr>
+        <tr><td class="dept">Operations</td><td><div class="cell" style="background:#2e8b57">3.8<span class="delta">+0.2</span></div></td><td><div class="cell" style="background:#d98e04">3.4<span class="delta">-0.2</span></div></td><td><div class="cell" style="background:#d98e04">3.0<span class="delta">-0.6</span></div></td><td><div class="cell" style="background:#d98e04">3.2<span class="delta">-0.4</span></div></td></tr>
+        <tr><td class="dept">Marketing</td><td><div class="cell" style="background:#2e8b57">4.0<span class="delta">+0.4</span></div></td><td><div class="cell" style="background:#2e8b57">3.9<span class="delta">+0.3</span></div></td><td><div class="cell" style="background:#d98e04">3.1<span class="delta">-0.5</span></div></td><td><div class="cell" style="background:#d98e04">3.3<span class="delta">-0.3</span></div></td></tr>
+        <tr><td class="dept">Finance</td><td><div class="cell" style="background:#2e8b57">3.9<span class="delta">+0.3</span></div></td><td><div class="cell" style="background:#2e8b57">3.8<span class="delta">+0.2</span></div></td><td><div class="cell" style="background:#2e8b57">3.6<span class="delta">0.0</span></div></td><td><div class="cell" style="background:#d98e04">3.4<span class="delta">-0.2</span></div></td></tr>
+        <tr><td class="dept">HR</td><td><div class="cell" style="background:#2e8b57">4.1<span class="delta">+0.5</span></div></td><td><div class="cell" style="background:#2e8b57">4.0<span class="delta">+0.4</span></div></td><td><div class="cell" style="background:#2e8b57">3.5<span class="delta">-0.1</span></div></td><td><div class="cell" style="background:#d98e04">3.2<span class="delta">-0.4</span></div></td></tr>
+      </tbody>
+    </table>
+    <div class="scale" style="margin-top:8px">Cell color = score vs. overall average (3.6). Green above, amber near, red below. Delta shown vs. average.</div>
+  </div>
+
+  <div class="card" style="margin-top:34px">
+    <h2><span class="num">07</span>Key insights &amp; recommended actions</h2>
+    <div class="insights">
+      <div class="insight">
+        <div class="tag do">Do</div>
+        <div class="txt"><b>Protect what works.</b> Tools/resources and manager support are the strongest drivers (4.1 and 3.9). Keep investing in enablement and manager coaching.</div>
+      </div>
+      <div class="insight">
+        <div class="tag fix">Fix</div>
+        <div class="txt"><b>Compensation and workload are the weakest signals</b> (2.9 and 3.1), especially in Support and Sales. Prioritize pay-band reviews and capacity planning there.</div>
+      </div>
+      <div class="insight">
+        <div class="tag watch">Watch</div>
+        <div class="txt"><b>15% of responses are negative.</b> Engineering and HR are the most satisfied; Support and Sales show the most red cells &mdash; run follow-up focus groups in those two teams.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Employee Engagement Survey 2026 &bull; Sample data for illustrative purposes &bull; Built as a single-page HTML/CSS infographic
+  </footer>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('loaded')});
+</script>
+</body>
+</html>

@@ -1,3 +1,7 @@
+import os
+import json
+import urllib.request
+import urllib.error
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
@@ -15,6 +19,37 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 RANDOM_STATE = 42
+
+
+def call_groq_llm(prompt: str, model: str = "openai/gpt-oss-120b") -> str:
+    """Call Groq API with the given prompt."""
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        return "GROQ_API_KEY not set in environment"
+    
+    url = "https://api.groq.com/openai/v1/chat/completions"
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}"
+    }
+    data = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}]
+    }
+    
+    try:
+        req = urllib.request.Request(url, data=json.dumps(data).encode(), headers=headers, method="POST")
+        with urllib.request.urlopen(req, timeout=30) as response:
+            result = json.loads(response.read().decode())
+            return result["choices"][0]["message"]["content"]
+    except urllib.error.HTTPError as e:
+        return f"HTTP Error {e.code}: {e.read().decode()}"
+    except urllib.error.URLError as e:
+        return f"URL Error: {e.reason}"
+    except Exception as e:
+        return f"Error: {e}"
+
+
 df = pd.read_csv("HR-Employee-Attrition-synth.csv")
 df = df.drop(columns=["Unnamed: 0", "EmployeeCount", "Over18", "StandardHours", "EmployeeNumber"])
 
@@ -93,3 +128,19 @@ plt.figure(figsize=(8, 6)); fi[::-1].plot(kind="barh")
 plt.title("Top 15 Feature Importances"); plt.tight_layout()
 plt.savefig("feature_importance.png", dpi=120)
 print("\nSaved roc_curve.png and feature_importance.png")
+
+# Call Groq LLM for interpretation
+print("\n=== Groq LLM Interpretation ===")
+prompt = f"""Based on the following employee attrition model results, provide a brief executive summary with key insights and recommendations:
+
+Model Comparison (tuned threshold):
+{res.round(3).to_string()}
+
+5-fold CV AUC-ROC:
+{chr(10).join([f"{name}: {cross_val_score(model, X, y, cv=StratifiedKFold(5, shuffle=True, random_state=RANDOM_STATE), scoring='roc_auc').mean():.3f} +/- {cross_val_score(model, X, y, cv=StratifiedKFold(5, shuffle=True, random_state=RANDOM_STATE), scoring='roc_auc').std():.3f}" for name, model in candidates.items()])}
+
+Top 15 Feature Importances (Random Forest):
+{fi.round(4).to_string()}
+
+Provide a concise business-focused summary."""
+print(call_groq_llm(prompt))
