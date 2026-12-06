@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "free-ai-orchestrator"
+version = "1.0.0"
+description = "Full AI orchestrator using only free-tier services"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "prefect>=3.0",
+    "fastapi>=0.109",
+    "uvicorn>=0.27",
+    "httpx>=0.26",
+    "pyyaml>=6.0",
+    "qdrant-client>=1.9",
+    "chromadb>=0.5",
+    "sentence-transformers>=2.5",
+    "pydantic>=2.6",
+    "python-multipart>=0.0.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.21",
+    "ruff>=0.1",
+    "black>=23.0",
+]
+local = [
+    "llama-cpp-python>=0.2",
+]
+
+[project.scripts]
+orchestrator = "cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["services*", "orchestration*", "api*", "cli*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

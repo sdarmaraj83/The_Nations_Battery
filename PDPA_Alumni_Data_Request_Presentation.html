@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDPA Compliance Alert: Alumni Data Request</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.1/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #003366;
+      --primary-light: #0056a0;
+      --accent: #e88d00;
+      --danger: #c00;
+      --success: #006633;
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6b7280;
+    }
+    * { font-family: 'Inter', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); }
+    .slide { display: none; min-height: 100vh; padding: 2rem; }
+    .slide.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .slide-header { border-bottom: 3px solid var(--primary); padding-bottom: 1rem; margin-bottom: 2rem; }
+    .slide-title { font-size: 2rem; font-weight: 700; color: var(--primary); }
+    .slide-subtitle { color: var(--muted); margin-top: 0.5rem; }
+    .badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .badge-critical { background: #fee2e2; color: #991b1b; }
+    .badge-high { background: #ffedd5; color: #9a3412; }
+    .badge-medium { background: #fef3c7; color: #92400e; }
+    .badge-low { background: #dcfce7; color: #166534; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .card { background: var(--card); border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #e5e7eb; }
+    .card-danger { border-left: 4px solid var(--danger); }
+    .card-warning { border-left: 4px solid var(--accent); }
+    .card-success { border-left: 4px solid var(--success); }
+    .card-info { border-left: 4px solid var(--primary); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #e5e7eb; }
+    th { background: #f9fafb; font-weight: 600; color: var(--primary); font-size: 0.875rem; }
+    tr:hover td { background: #f9fafb; }
+    .nav { position: fixed; bottom: 2rem; right: 2rem; display: flex; gap: 0.5rem; z-index: 100; }
+    .nav-btn { background: var(--primary); color: white; padding: 0.75rem 1.5rem; border-radius: 8px; border: none; cursor: pointer; font-weight: 500; box-shadow: 0 2px 8px rgba(0,51,102,0.3); transition: all 0.2s; }
+    .nav-btn:hover { background: var(--primary-light); transform: translateY(-1px); }
+    .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .slide-counter { position: fixed; bottom: 2rem; left: 2rem; background: var(--card); padding: 0.75rem 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-weight: 600; color: var(--primary); }
+    .risk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .risk-card { padding: 1.25rem; border-radius: 10px; }
+    .risk-card.critical { background: #fef2f2; border: 1px solid #fecaca; }
+    .risk-card.high { background: #fff7ed; border: 1px solid #fed7aa; }
+    .risk-card.medium { background: #fffbeb; border: 1px solid #fde68a; }
+    .risk-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before { content: ''; position: absolute; left: 0.5rem; top: 0; bottom: 0; width: 3px; background: var(--primary); }
+    .timeline-item { position: relative; padding-bottom: 2rem; }
+    .timeline-item::before { content: ''; position: absolute; left: -2rem; top: 0.25rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--primary); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--primary); }
+    .timeline-date { font-weight: 600; color: var(--primary); font-size: 0.875rem; }
+    .timeline-title { font-weight: 600; margin-top: 0.25rem; }
+    .timeline-desc { color: var(--muted); font-size: 0.875rem; margin-top: 0.25rem; }
+    .code-block { background: #1e1e1e; color: #d4d4d4; padding: 1rem; border-radius: 8px; font-family: 'Monaco', 'Consolas', monospace; font-size: 0.8rem; overflow-x: auto; }
+    .highlight-box { background: #fef3c7; border: 1px solid #fde68a; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    .highlight-box.danger { background: #fee2e2; border-color: #fecaca; }
+    .highlight-box.success { background: #dcfce7; border-color: #bbf7d0; }
+    .footer-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--primary); color: white; padding: 0.75rem 2rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.875rem; }
+    @media print {
+      .nav, .slide-counter, .footer-bar { display: none !important; }
+      .slide { display: block !important; page-break-after: always; min-height: auto; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Slide 1: Title -->
+  <div class="slide active" id="slide1">
+    <div class="max-w-4xl mx-auto text-center pt-20">
+      <div class="inline-flex items-center gap-3 mb-6">
+        <span class="badge badge-critical">CONFIDENTIAL</span>
+        <span class="badge badge-high">EXECUTIVE DECISION REQUIRED</span>
+      </div>
+      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">PDPA Compliance Alert</h1>
+      <h2 class="text-2xl md:text-3xl text-gray-600 mb-8 font-normal">Alumni Data Request — Risk Assessment & Recommendation</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto text-left">
+        <div class="card p-6">
+          <div class="text-3xl font-bold text-red-600">⛔</div>
+          <div class="mt-2 font-semibold">DO NOT RELEASE</div>
+          <div class="text-sm text-gray-500 mt-1">Data request violates multiple PDPA principles</div>
+        </div>
+        <div class="card p-6">
+          <div class="text-3xl font-bold text-orange-600">⚡</div>
+          <div class="mt-2 font-semibold">SAFETY LIABILITY</div>
+          <div class="text-sm text-gray-500 mt-1">Outdated electrical competency certs create criminal exposure</div>
+        </div>
+        <div class="card p-6">
+          <div class="text-3xl font-bold text-blue-600">📋</div>
+          <div class="mt-2 font-semibold">COMPLIANCE PATH</div>
+          <div class="text-sm text-gray-500 mt-1">DPO + Legal + Safety joint sign-off required</div>
+        </div>
+      </div>
+      <div class="mt-12 text-sm text-gray-500">
+        <p>Prepared for: Senior Management Review</p>
+        <p>Date: <span id="currentDate"></span></p>
+        <p>Classification: Internal — Restricted</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 2: Executive Summary -->
+  <div class="slide" id="slide2">
+    <div class="max-w-5xl mx-auto">
+      <div class="slide-header">
+        <h1 class="slide-title">Executive Summary</h1>
+        <p class="slide-subtitle">Critical compliance and safety risks identified in Alumni Department data request</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="card card-danger">
+          <h3 class="font-semibold text-lg text-red-800 mb-3 flex items-center gap-2">🔴 PDPA Violations (Amendment Act 2024)</h3>
+          <ul class="space-y-2 text-sm">
+            <li>• <strong>No lawful basis</strong> for disclosure to third party (Sec 6, 8)</li>
+            <li>• <strong>Sensitive personal data</strong> (medical, welfare) requires explicit consent (Sec 41)</li>
+            <li>• <strong>Purpose limitation breach</strong> — HR/pension data ≠ association outreach (Sec 7, 10)</li>
+            <li>• <strong>Accuracy principle</strong> — outdated competency data is misleading (Sec 11)</li>
+            <li>• <strong>No DPIA</strong> for high-risk processing (Sec 12A)</li>
+            <li>• <strong>Penalty exposure</strong>: RM1M / 3 years imprisonment (Sec 5 amended)</li>
+          </ul>
+        </div>
+        <div class="card card-warning">
+          <h3 class="font-semibold text-lg text-orange-800 mb-3 flex items-center gap-2">⚠️ Safety & Regulatory Liability</h3>
+          <ul class="space-y-2 text-sm">
+            <li>• <strong>Electrical competency certs</strong> (Chargeman, Wireman, HV Switching, AP, ICE) governed by ST/DOSH/JKKP</li>
+            <li>• <strong>HR data ≠ authoritative source</strong> — certs expire, require medical refreshers, re-assessment</li>
+            <li>• <strong>False validity impression</strong> if association relies on TNB data</li>
+            <li>• <strong>Criminal exposure</strong>: Electricity Supply Act 1990, ST Regulations 1994, OSHA 1994</li>
+            <li>• <strong>Professional negligence</strong> if retiree engaged for electrical work on expired cert</li>
+            <li>• <strong>Unlimited civil liability</strong> for safety incidents</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card card-success">
+        <h3 class="font-semibold text-lg text-green-800 mb-3 flex items-center gap-2">✅ Recommended Path Forward</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div>
+            <strong>Immediate:</strong> Block release, escalate to DPO
+          </div>
+          <div>
+            <strong>Short-term:</strong> Joint risk assessment (DPO + Legal + Grid Safety)
+          </div>
+          <div>
+            <strong>Alternative:</strong> Opt-in portal with authoritative cert verification
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 3: Data Request Breakdown -->
+  <div class="slide" id="slide3">
+    <div class="max-w-5xl mx-auto">
+      <div class="slide-header">
+        <h1 class="slide-title">Data Request Analysis</h1>
+        <p class="slide-subtitle">Line-item fields requested by Alumni Department for retiree association</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Category</th>
+              <th>Requested Field</th>
+              <th>Source</th>
+              <th>PDPA Classification</th>
+              <th>Risk Level</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>A</td>
+              <td rowspan="3">Demographics</td>
+              <td>Staff Number / NRIC</td>
+              <td>HR / Pension</td>
+              <td>Personal Data (Direct Identifier)</td>
+              <td><span class="badge badge-critical">CRITICAL</span></td>
+            </tr>
+            <tr>
+              <td>A</td>
+              <td>Age band / Birth-year band</td>
+              <td>HR</td>
+              <td>Personal Data</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+            </tr>
+            <tr>
+              <td>A</td>
+              <td>Gender</td>
+              <td>HR</td>
+              <td>Personal Data</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+            </tr>
+            <tr>
+              <td>B</td>
+              <td rowspan="4">Employment History</td>
+              <td>Last position / job grade</td>
+              <td>HR</td>
+              <td>Personal Data</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+            </tr>
+            <tr>
+              <td>B</td>
+              <td>Last division / department</td>
+              <td>HR</td>
+              <td>Personal Data</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+            </tr>
+            <tr class="bg-amber-50">
+              <td>B</td>
+              <td><strong>Technical / professional specialisation (AP/Steam Cert/ICE/Jointer)</strong></td>
+              <td>HR / Skills record</td>
+              <td><strong>Personal Data + Competency Cert</strong></td>
+              <td><span class="badge badge-critical">CRITICAL ⚡</span></td>
+            </tr>
+            <tr>
+              <td>B</td>
+              <td>Years of service</td>
+              <td>HR</td>
+              <td>Personal Data</td>
+              <td><span class="badge badge-low">LOW</span></td>
+            </tr>
+            <tr>
+              <td>C</td>
+              <td>Geography</td>
+              <td>State / district / postcode</td>
+              <td>HR / Association</td>
+              <td>Personal Data (Location)</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+            </tr>
+            <tr>
+              <td>D</td>
+              <td>Retirement</td>
+              <td>Retirement year / date</td>
+              <td>HR / Pension</td>
+              <td>Personal Data</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+            </tr>
+            <tr class="bg-red-50">
+              <td>F</td>
+              <td rowspan="4">Health / Welfare</td>
+              <td>Medical benefit eligibility</td>
+              <td>Benefits Admin</td>
+              <td><strong>Sensitive Personal Data (Health)</strong></td>
+              <td><span class="badge badge-critical">CRITICAL</span></td>
+            </tr>
+            <tr class="bg-red-50">
+              <td>F</td>
+              <td>Existing support request status</td>
+              <td>Welfare Team</td>
+              <td><strong>Sensitive Personal Data</strong></td>
+              <td><span class="badge badge-critical">CRITICAL</span></td>
+            </tr>
+            <tr class="bg-red-50">
+              <td>F</td>
+              <td>Tanggungan (Dependents)</td>
+              <td>—</td>
+              <td><strong>Sensitive Personal Data (Family)</strong></td>
+              <td><span class="badge badge-critical">CRITICAL</span></td>
+            </tr>
+            <tr class="bg-red-50">
+              <td>F</td>
+              <td>Pensioner LLN</td>
+              <td>—</td>
+              <td>Personal Data (Financial)</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="highlight-box danger mt-6">
+        <strong>⚠ Key Finding:</strong> 7 of 14 fields are <strong>CRITICAL risk</strong> — including NRIC, electrical competency certs, medical benefits, welfare status, and dependents data. Sensitive personal data requires <strong>explicit consent</strong> under Section 41 PDPA.
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4: Electrical Competency Deep Dive -->
+  <div class="slide" id="slide4">
+    <div class="max-w-5xl mx-auto">
+      <div class="slide-header">
+        <h1 class="slide-title">Electrical Competency Certifications — Safety Liability Analysis</h1>
+        <p class="slide-subtitle">Why HR-sourced competency data must NOT be disclosed for external reliance</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="card">
+          <h3 class="font-semibold text-lg mb-4 text-gray-800">Certifications in Requested Data</h3>
+          <div class="space-y-3">
+            <div class="p-3 bg-blue-50 border-l-4 border-blue-500 rounded-r">
+              <strong>Chargeman (A0/A1/A4/B0/B1/B4)</strong><br>
+              <span class="text-sm text-gray-600">ST Regulations 1994 • 3-yr refresher + medical • Illegal to operate if expired</span>
+            </div>
+            <div class="p-3 bg-blue-50 border-l-4 border-blue-500 rounded-r">
+              <strong>Wireman (PW1/PW2/PW3/PW4)</strong><br>
+              <span class="text-sm text-gray-600">ST License • 3-yr renewal • Unauthorized work offense</span>
+            </div>
+            <div class="p-3 bg-orange-50 border-l-4 border-orange-500 rounded-r">
+              <strong>Competent Person (Steam/ICE/Pressure Vessel)</strong><br>
+              <span class="text-sm text-gray-600">DOSH/JKKP • Periodic reassessment • Safety offense if invalid</span>
+            </div>
+            <div class="p-3 bg-purple-50 border-l-4 border-purple-500 rounded-r">
+              <strong>Authorized Person (AP) / Authorized Entry (AE)</strong><br>
+              <span class="text-sm text-gray-600">TNB/ST • Site-specific, time-limited • Unauthorized access risk</span>
+            </div>
+            <div class="p-3 bg-red-50 border-l-4 border-red-500 rounded-r">
+              <strong>High Voltage Switching</strong><br>
+              <span class="text-sm text-gray-600">TNB/ST • Annual refresher • Fatality risk if unqualified</span>
+            </div>
+          </div>
+        </div>
+        <div class="card card-danger">
+          <h3 class="font-semibold text-lg mb-4 text-red-800">Why HR Data Is Not Authoritative</h3>
+          <ul class="space-y-3 text-sm">
+            <li>• <strong>Issuing authority:</strong> ST / DOSH / JKKP (not TNB)</li>
+            <li>• <strong>Renewal is independent:</strong> Medical exams, refresher courses, re-assessment</li>
+            <li>• <strong>Status changes daily:</strong> HR snapshot ≠ current validity</li>
+            <li>• <strong>Site-specific:</strong> AP/AE valid only for designated installation</li>
+            <li>• <strong>No real-time sync:</strong> HR system not integrated with ST/DOSH registries</li>
+            <li>• <strong>Retiree status:</strong> Certs lapse on retirement unless individually maintained</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card card-danger">
+        <h3 class="font-semibold text-lg mb-4 text-red-800 flex items-center gap-2">⚖️ Legal Exposure if Disclosed</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div class="p-3 bg-red-50 rounded">
+            <strong>Electricity Supply Act 1990 (s.33)</strong><br>
+            Unauthorized persons operating electrical installations — criminal offense
+          </div>
+          <div class="p-3 bg-red-50 rounded">
+            <strong>ST Regulations 1994</strong><br>
+            False representation of competency — criminal offense, fine/imprisonment
+          </div>
+          <div class="p-3 bg-red-50 rounded">
+            <strong>OSHA 1994 (s.15, 17)</strong><br>
+            Employer duty of care — civil & criminal liability for safety failures
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 5: Ir/Ts Lapsed Registration — Legal Impact Analysis -->
+  <div class="slide" id="slide5">
+    <div class="max-w-5xl mx-auto">
+      <div class="slide-header">
+        <h1 class="slide-title">Ir / Ts Lapsed Registration — Legal Impact Analysis</h1>
+        <p class="slide-subtitle">Why publishing unregistered engineers/technologists creates direct liability for TNB</p>
+      </div>
+      <div class="card card-danger mb-8">
+        <h3 class="font-semibold text-lg mb-4 text-red-800 flex items-center gap-2">⚖️ Core Legal Principle</h3>
+        <div class="highlight-box danger">
+          <strong>Registration of Engineers Act 1967 (Act 138) Sec 7(1) & Technologists and Technicians Act 2015 (Act 768):</strong><br>
+          A person whose registration has lapsed <strong>is not a Professional Engineer / Professional Technologist</strong>. They <strong>cannot practice, use the title "Ir."/"Ts.", or recover fees in court</strong>. Publishing them as such in a directory for professional engagement = <strong>facilitating illegal practice</strong>.
+        </div>
+      </div>
+      <div class="overflow-x-auto mb-8">
+        <table>
+          <thead>
+            <tr>
+              <th>Aspect</th>
+              <th><strong>Ir (Professional Engineer)</strong><br><span class="text-xs text-gray-500">Registration of Engineers Act 1967 (Act 138)</span></th>
+              <th><strong>Ts (Professional Technologist)</strong><br><span class="text-xs text-gray-500">Technologists and Technicians Act 2015 (Act 768)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Grace period after expiry</td>
+              <td><span class="badge badge-critical">1 month</span> (Sec 16(b))</td>
+              <td><span class="badge badge-high">12 months</span> (Sec 25(3), 28(1)(b))</td>
+            </tr>
+            <tr>
+              <td>After grace period</td>
+              <td>Name <strong>removed from Register</strong> (Sec 16(b))</td>
+              <td>Name <strong>removed from Register</strong> (Sec 28(1)(b))</td>
+            </tr>
+            <tr>
+              <td>Can they practice?</td>
+              <td class="text-red-600 font-semibold">NO — Sec 7(1): offence to practice, use "Ir.", recover fees</td>
+              <td class="text-red-600 font-semibold">NO — prohibited to use "Ts.", practice as Professional Technologist</td>
+            </tr>
+            <tr>
+              <td>Can they use title "Ir." / "Ts."?</td>
+              <td class="text-red-600 font-semibold">NO — Sec 7(1)(aa)(iii): offence</td>
+              <td class="text-red-600 font-semibold">NO — MBOT: prohibited to use "Ts." or "Tc."</td>
+            </tr>
+            <tr>
+              <td>Can they recover fees in court?</td>
+              <td class="text-red-600 font-semibold">NO — Sec 7(1)(c): <em>not entitled to recover in any court</em></td>
+              <td class="text-red-600 font-semibold">NO — Act 768 equivalent restriction (Sec 24-25)</td>
+            </tr>
+            <tr>
+              <td>Criminal penalty</td>
+              <td>RM10,000 / 1 yr imprisonment (Sec 25)</td>
+              <td>RM10,000 / 1 yr imprisonment (Act 768 general penalty)</td>
+            </tr>
+            <tr>
+              <td>Reinstatement</td>
+              <td>≤3 yrs: auto on payment + conditions (Sec 17(2))<br>>3 yrs: Board approval (Sec 17(2A))</td>
+              <td>Must re-apply under Sec 21/22 (new registration: RM600 assessment + RM350 reg fee)</td>
+            </tr>
+            <tr>
+              <td>CPD requirement</td>
+              <td>50 hrs avg over 3 rolling years</td>
+              <td>Minimum CPD hours per MBOT circular (annual)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card card-warning">
+        <h3 class="font-semibold text-lg mb-4 text-orange-800 flex items-center gap-2">🚨 Direct Implications for Alumni Data Request</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-3 bg-red-50 rounded border-l-4 border-red-500">
+            <strong>1. False Representation (PDPA Sec 11)</strong><br>
+            Listing retirees as "Ir."/"Ts." when registration lapsed = publishing <strong>inaccurate, misleading personal data</strong>
+          </div>
+          <div class="p-3 bg-red-50 rounded border-l-4 border-red-500">
+            <strong>2. Facilitating Illegal Practice</strong><br>
+            Association contacts retiree for engineering work based on TNB list → <strong>both TNB & association enable unregistered practice</strong>
+          </div>
+          <div class="p-3 bg-red-50 rounded border-l-4 border-red-500">
+            <strong>3. Fee Recovery Void</strong><br>
+            Any contract by unregistered Ir/Ts for professional services → <strong>fees unrecoverable in court</strong> (Sec 7(1)(c) REA)
+          </div>
+          <div class="p-3 bg-red-50 rounded border-l-4 border-red-500">
+            <strong>4. Criminal Abetment Risk</strong><br>
+            Knowingly enabling unregistered practice → potential abetment under Sec 25 REA / Act 768
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="font-semibold text-lg mb-3">Required Verification Before Any Release</h3>
+        <div class="code-block">
+SELECT staff_no, name, title, <br>
+       bem_status = CASE WHEN registration_expiry > CURDATE() THEN 'ACTIVE' ELSE 'LAPSED' END,<br>
+       mbot_status = CASE WHEN registration_expiry > CURDATE() THEN 'ACTIVE' ELSE 'LAPSED' END,<br>
+       last_renewal_date<br>
+FROM retiree_competency<br>
+WHERE title IN ('Ir', 'Ts', 'P.Eng', 'Professional Technologist');
+        </div>
+        <p class="text-sm text-gray-600 mt-2"><strong>Bottom line:</strong> If registration is lapsed, they are <strong>legally unregistered</strong>. Publishing them as "Ir./Ts." in a directory for professional engagement creates direct liability for TNB under both PDPA (accuracy) and engineering/technologist Acts (facilitating illegal practice).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 6: PDPA Legal Framework -->
+  <div class="slide" id="slide6">
+    <div class="max-w-5xl mx-auto">
+      <div class="slide-header">
+        <h1 class="slide-title">PDPA 2010 (Act 709) — Amendment Act 2024 Compliance Matrix</h1>
+        <p class="slide-subtitle">Key provisions triggered by this data request</p>
+      </div>
+      <div class="overflow-x-auto mb-8">
+        <table>
+          <thead>
+            <tr>
+              <th>Principle</th>
+              <th>Section</th>
+              <th>Requirement</th>
+              <th>Request Status</th>
+              <th>Compliance Gap</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Consent</td>
+              <td>Sec 6</td>
+              <td>Consent required for processing</td>
+              <td><span class="badge badge-critical">NON-COMPLIANT</span></td>
+              <td>No evidence retirees consented to association disclosure</td>
+            </tr>
+            <tr>
+              <td>Notice & Choice</td>
+              <td>Sec 7</td>
+              <td>Inform data subject of purpose & disclosure</td>
+              <td><span class="badge badge-critical">NON-COMPLIANT</span></td>
+              <td>Original collection notice did not cover alumni association</td>
+            </tr>
+            <tr>
+              <td>Disclosure</td>
+              <td>Sec 8</td>
+              <td>No disclosure for new purpose without consent</td>
+              <td><span class="badge badge-critical">NON-COMPLIANT</span></td>
+              <td>Purpose mismatch: HR admin → association contact</td>
+            </tr>
+            <tr>
+              <td>Security</td>
+              <td>Sec 9</td>
+              <td>Practical steps to protect data</td>
+              <td><span class="badge badge-high">AT RISK</span></td>
+              <td>Line-item sensitive data leaving TNB control</td>
+            </tr>
+            <tr>
+              <td>Accuracy</td>
+              <td>Sec 11</td>
+              <td>Accurate, complete, not misleading</td>
+              <td><span class="badge badge-critical">NON-COMPLIANT</span></td>
+              <td>Competency certs likely outdated/inaccurate</td>
+            </tr>
+            <tr>
+              <td>Sensitive Data</td>
+              <td>Sec 41-42</td>
+              <td>Explicit consent for health, welfare</td>
+              <td><span class="badge badge-critical">NON-COMPLIANT</span></td>
+              <td>Medical, welfare, dependents = explicit consent required</td>
+            </tr>
+            <tr>
+              <td>DPO Oversight</td>
+              <td>Sec 12A</td>
+              <td>DPO accountable for compliance</td>
+              <td><span class="badge badge-high">PENDING</span></td>
+              <td>DPO not consulted on this disclosure</td>
+            </tr>
+            <tr>
+              <td>Breach Notification</td>
+              <td>Sec 12B</td>
+              <td>72-hr notification if breach occurs</td>
+              <td><span class="badge badge-info">APPLICABLE</span></td>
+              <td>Unauthorized disclosure = notifiable breach</td>
+            </tr>
+            <tr>
+              <td>Cross-Border/Third Party</td>
+              <td>Sec 129</td>
+              <td>Risk-based transfer framework</td>
+              <td><span class="badge badge-high">PENDING</span></td>
+              <td>No TIA, no DPA with association</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="highlight-box danger">
+        <strong>Penalty Regime (Amended 2024):</strong> Maximum fine <strong>RM1,000,000</strong> and/or <strong>3 years imprisonment</strong> for breach of Data Protection Principles (Sec 5, amended). Sensitive data breaches attract heightened scrutiny.
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 7: Amendment Act 2024 Timeline -->
+  <div class="slide" id="slide7">
+    <div class="max-w-5xl mx-auto">
+      <div class="slide-header">
+        <h1 class="slide-title">PDPA Amendment Act 2024 — Commencement Timeline</h1>
+        <p class="slide-subtitle">All relevant provisions now in force (as of June 2025)</p>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-date">1 January 2025</div>
+          <div class="timeline-title">Ancillary Provisions (Sec 7, 11, 13, 14)</div>
+          <div class="timeline-desc">Rectification of legislative text, service of documents — no new obligations</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">1 April 2025</div>
+          <div class="timeline-title">Core Amendments (Sec 2, 3, 4, 5, 8, 10, 12)</div>
+          <div class="timeline-desc"><strong>NOW IN FORCE:</strong> Data Controller/Processor terminology • Biometric data as sensitive • Personal data breach definition • Direct processor obligations • Penalty increase to RM1M/3yr • Cross-border transfer reform</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">1 June 2025</div>
+          <div class="timeline-title">Operational Requirements (Sec 6, 9)</div>
+          <div class="timeline-desc"><strong>NOW IN FORCE:</strong> Mandatory DPO appointment • Mandatory breach notification (72-hr) • Data portability right</div>
+        </div>
+      </div>
+      <div class="card card-info mt-8">
+        <h3 class="font-semibold text-lg mb-3 text-blue-800">Key Guidelines Issued 2025</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div class="p-3 bg-blue-50 rounded">
+            <strong>DPO Appointment Guideline</strong> (25 Feb 2025)<br>
+            Thresholds: >20k data subjects, >10k sensitive, regular monitoring
+          </div>
+          <div class="p-3 bg-blue-50 rounded">
+            <strong>Data Breach Notification</strong> (25 Feb 2025)<br>
+            72-hr to Commissioner, "significant harm" = >1,000 affected or sensitive data
+          </div>
+          <div class="p-3 bg-blue-50 rounded">
+            <strong>Cross-Border Transfer (CBPDT)</strong> (29 Apr 2025)<br>
+            Transfer Impact Assessment (TIA) valid 3 years, risk-based framework
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 8: Risk Heat Map -->
+  <div class="slide" id="slide8">
+    <div class="max-w-5xl mx-auto">
+      <div class="slide-header">
+        <h1 class="slide-title">Risk Heat Map — Data Fields × PDPA Principles</h1>
+        <p class="slide-subtitle">Visualizing where the highest compliance and safety risks concentrate</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Data Field</th>
+              <th>Consent (Sec 6)</th>
+              <th>Notice (Sec 7)</th>
+              <th>Disclosure (Sec 8)</th>
+              <th>Security (Sec 9)</th>
+              <th>Accuracy (Sec 11)</th>
+              <th>Sensitive (Sec 41)</th>
+              <th>Safety/Legal</th>
+              <th>Overall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>NRIC / Staff No</td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-high">⚠</span></td>
+              <td class="text-center"><span class="badge badge-low">✓</span></td>
+              <td class="text-center"><span class="badge badge-low">—</span></td>
+              <td class="text-center"><span class="badge badge-low">—</span></td>
+              <td class="text-center"><span class="badge badge-critical">CRITICAL</span></td>
+            </tr>
+            <tr class="bg-amber-50">
+              <td><strong>Competency Certs (Electrical)</strong></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-high">⚠</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-low">—</span></td>
+              <td class="text-center"><span class="badge badge-critical">⚡ CRITICAL</span></td>
+              <td class="text-center"><span class="badge badge-critical">MAXIMUM</span></td>
+            </tr>
+            <tr>
+              <td>Demographics (Age, Gender)</td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-medium">⚠</span></td>
+              <td class="text-center"><span class="badge badge-low">✓</span></td>
+              <td class="text-center"><span class="badge badge-low">—</span></td>
+              <td class="text-center"><span class="badge badge-low">—</span></td>
+              <td class="text-center"><span class="badge badge-high">HIGH</span></td>
+            </tr>
+            <tr>
+              <td>Employment History</td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-medium">⚠</span></td>
+              <td class="text-center"><span class="badge badge-low">✓</span></td>
+              <td class="text-center"><span class="badge badge-low">—</span></td>
+              <td class="text-center"><span class="badge badge-low">—</span></td>
+              <td class="text-center"><span class="badge badge-high">HIGH</span></td>
+            </tr>
+            <tr>
+              <td>Geography (Postcode)</td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-high">⚠</span></td>
+              <td class="text-center"><span class="badge badge-low">✓</span></td>
+              <td class="text-center"><span class="badge badge-low">—</span></td>
+              <td class="text-center"><span class="badge badge-low">—</span></td>
+              <td class="text-center"><span class="badge badge-high">HIGH</span></td>
+            </tr>
+            <tr class="bg-red-50">
+              <td><strong>Medical Benefit Eligibility</strong></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-medium">⚠</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-medium">⚠</span></td>
+              <td class="text-center"><span class="badge badge-critical">CRITICAL</span></td>
+            </tr>
+            <tr class="bg-red-50">
+              <td><strong>Welfare Status / Dependents</strong></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-medium">⚠</span></td>
+              <td class="text-center"><span class="badge badge-critical">✗</span></td>
+              <td class="text-center"><span class="badge badge-low">—</span></td>
+              <td class="text-center"><span class="badge badge-critical">CRITICAL</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="highlight-box mt-6">
+        <strong>Legend:</strong> ✗ = Non-compliant | ⚠ = At risk | ✓ = Likely compliant | — = Not applicable<br>
+        <strong>Red rows = Sensitive personal data + Safety liability</strong> — These fields must never be disclosed without explicit consent and authoritative verification.
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 9: Recommended Alternatives -->
+  <div class="slide" id="slide9">
+    <div class="max-w-5xl mx-auto">
+      <div class="slide-header">
+        <h1 class="slide-title">Compliant Alternatives — Achieving Alumni Objectives Legally</h1>
+        <p class="slide-subtitle">Options that satisfy association needs without PDPA/safety violations</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="card card-success">
+          <h3 class="font-semibold text-lg mb-3 text-green-800 flex items-center gap-2">✅ Option 1: Opt-In Alumni Portal (Recommended)</h3>
+          <ul class="space-y-2 text-sm">
+            <li>• Retirees self-register via secure TNB Alumni portal</li>
+            <li>• <strong>Explicit consent</strong> captured per field (granular)</li>
+            <li>• <strong>Authoritative cert upload:</strong> Retirees upload valid ST/DOSH cert copies</li>
+            <li>• TNB verifies cert validity against ST/DOSH registry (API or manual)</li>
+            <li>• Association receives <strong>verified, consented, current</strong> data only</li>
+            <li>• DPA signed with association; TNB retains controller role</li>
+          </ul>
+        </div>
+        <div class="card card-info">
+          <h3 class="font-semibold text-lg mb-3 text-blue-800 flex items-center gap-2">✅ Option 2: Anonymized Statistical Directory</h3>
+          <ul class="space-y-2 text-sm">
+            <li>• Aggregated counts by: age band, state, specialisation, retirement year</li>
+            <li>• <strong>No personal identifiers</strong> (NRIC, names, exact location removed)</li>
+            <li>• <strong>No sensitive data</strong> (health, welfare, dependents excluded)</li>
+            <li>• Competency shown as <strong>"X retirees hold Chargeman A4"</strong> — no names</li>
+            <li>• Falls outside PDPA (non-personal data)</li>
+            <li>• Supports association planning without privacy risk</li>
+          </ul>
+        </div>
+        <div class="card card-info">
+          <h3 class="font-semibold text-lg mb-3 text-blue-800 flex items-center gap-2">✅ Option 3: TNB Alumni as Intermediary</h3>
+          <ul class="space-y-2 text-sm">
+            <li>• Association sends communication to TNB Alumni</li>
+            <li>• TNB Alumni forwards to opted-in retirees (email/SMS)</li>
+            <li>• <strong>Zero data transfer</strong> to association</li>
+            <li>• Retirees respond directly if interested</li>
+            <li>• Consent managed via Alumni portal preferences</li>
+            <li>• Lowest risk; TNB retains full control</li>
+          </ul>
+        </div>
+        <div class="card card-warning">
+          <h3 class="font-semibold text-lg mb-3 text-orange-800 flex items-center gap-2">⚠️ Option 4: Limited Disclosure with Full Safeguards</h3>
+          <ul class="space-y-2 text-sm">
+            <li>• <strong>Only if</strong> DPO + Legal + Safety joint sign-off</li>
+            <li>• Requires: DPIA, DPA, explicit consent, cert re-verification</li>
+            <li>• Data fields minimized: <strong>exclude health, welfare, dependents, NRIC</strong></li>
+            <li>• Competency data <strong>must be re-verified</strong> with ST/DOSH before release</li>
+            <li>• Association indemnifies TNB for reliance on competency data</li>
+            <li>• Audit trail & breach notification obligations in DPA</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="font-semibold text-lg mb-3">Decision Matrix</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Criteria</th>
+              <th>Opt-In Portal</th>
+              <th>Anonymized Stats</th>
+              <th>TNB Intermediary</th>
+              <th>Limited Disclosure</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>PDPA Compliant</td>
+              <td class="text-center text-green-600 font-semibold">✅ Yes</td>
+              <td class="text-center text-green-600 font-semibold">✅ Yes</td>
+              <td class="text-center text-green-600 font-semibold">✅ Yes</td>
+              <td class="text-center text-yellow-600 font-semibold">⚠ Conditional</td>
+            </tr>
+            <tr>
+              <td>Safety Liability</td>
+              <td class="text-center text-green-600 font-semibold">✅ None</td>
+              <td class="text-center text-green-600 font-semibold">✅ None</td>
+              <td class="text-center text-green-600 font-semibold">✅ None</td>
+              <td class="text-center text-red-600 font-semibold">⚠ Residual</td>
+            </tr>
+            <tr>
+              <td>Association Utility</td>
+              <td class="text-center">High (verified, current)</td>
+              <td class="text-center">Medium (planning only)</td>
+              <td class="text-center">Medium (contact only)</td>
+              <td class="text-center">High (but risky)</td>
+            </tr>
+            <tr>
+              <td>Implementation Effort</td>
+              <td class="text-center">Medium (portal build)</td>
+              <td class="text-center text-green-600 font-semibold">Low</td>
+              <td class="text-center text-green-600 font-semibold">Low</td>
+              <td class="text-center text-red-600 font-semibold">High (legal/safety)</td>
+            </tr>
+            <tr>
+              <td>Time to Deploy</td>
+              <td class="text-center">4-6 weeks</td>
+              <td class="text-center text-green-600 font-semibold">1-2 weeks</td>
+              <td class="text-center text-green-600 font-semibold">Immediate</td>
+              <td class="text-center text-red-600 font-semibold">8-12 weeks</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 10: Immediate Action Plan -->
+  <div class="slide" id="slide10">
+    <div class="max-w-5xl mx-auto">
+      <div class="slide-header">
+        <h1 class="slide-title">Immediate Action Plan — Next 48 Hours</h1>
+        <p class="slide-subtitle">Steps to mitigate risk and establish compliant path forward</p>
+      </div>
+      <div class="space-y-4">
+        <div class="card card-danger">
+          <h3 class="font-semibold text-lg mb-3 text-red-800 flex items-center gap-2">🔴 IMMEDIATE (Today)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <strong>1. Formal Hold Notice</strong><br>
+              Email Alumni Dept: "Data release on hold pending DPO/Legal/Safety review. PDPA Amendment Act 2024 compliance required."
+            </div>
+            <div>
+              <strong>2. DPO Escalation</strong><br>
+              Submit formal referral to DPO per Sec 12A. Request written compliance opinion before any disclosure.
+            </div>
+            <div>
+              <strong>3. Legal Notification</strong><br>
+              Alert Legal/Compliance: Third-party disclosure of sensitive data + safety liability exposure.
+            </div>
+            <div>
+              <strong>4. Safety Dept Alert</strong><br>
+              Notify Grid Safety / Asset Mgmt: Competency data disclosure creates regulatory exposure under ST/DOSH.
+            </div>
+          </div>
+        </div>
+        <div class="card card-warning">
+          <h3 class="font-semibold text-lg mb-3 text-orange-800 flex items-center gap-2">🟡 WITHIN 1 WEEK</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <strong>5. Joint Risk Assessment Workshop</strong><br>
+              Convene DPO + Legal + Grid Safety + HR + OSH. Document risk register & mitigation.
+            </div>
+            <div>
+              <strong>6. Competency Data Audit</strong><br>
+              HR Systems: Extract competency records → cross-check expiry dates against ST/DOSH registries.
+            </div>
+            <div>
+              <strong>7. Consent Record Review</strong><br>
+              Check original privacy notices at collection: Was alumni association disclosure contemplated?
+            </div>
+            <div>
+              <strong>8. Association Due Diligence</strong><br>
+              Verify ROS registration, data protection practices, security controls, indemnity capacity.
+            </div>
+          </div>
+        </div>
+        <div class="card card-info">
+          <h3 class="font-semibold text-lg mb-3 text-blue-800 flex items-center gap-2">🔵 WITHIN 1 MONTH</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <strong>9. DPIA Completion</strong><br>
+              Formal Data Protection Impact Assessment for high-risk processing (Sec 12A).
+            </div>
+            <div>
+              <strong>10. DPA Negotiation</strong><br>
+              Data Processing Agreement with association: purpose limitation, security, breach notification, indemnity.
+            </div>
+            <div>
+              <strong>11. Portal/Alternative Build</strong><br>
+              Develop opt-in portal or deploy anonymized statistical report per chosen alternative.
+            </div>
+            <div>
+              <strong>12. Retiree Communication</strong><br>
+              Privacy notice update + consent campaign for alumni engagement (if portal route chosen).
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="highlight-box success mt-6">
+        <strong>Decision Gate:</strong> No data leaves TNB environment until <strong>DPO + Legal + Grid Safety</strong> provide joint written sign-off on risk assessment and chosen alternative.
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 11: Key Messages for Leadership -->
+  <div class="slide" id="slide11">
+    <div class="max-w-5xl mx-auto">
+      <div class="slide-header">
+        <h1 class="slide-title">Key Messages for Leadership</h1>
+        <p class="slide-subtitle">What senior management needs to know and decide</p>
+      </div>
+      <div class="risk-grid">
+        <div class="risk-card critical">
+          <div class="risk-icon">🛑</div>
+          <h3 class="font-semibold text-lg mb-2">Release = Violation</h3>
+          <p class="text-sm">Releasing this data as requested breaches 6+ PDPA principles and exposes TNB to RM1M fines, criminal liability, and regulatory sanctions.</p>
+        </div>
+        <div class="risk-card critical">
+          <div class="risk-icon">⚡</div>
+          <h3 class="font-semibold text-lg mb-2">Safety Trumps Convenience</h3>
+          <p class="text-sm">Electrical competency data is not HR data — it's safety-critical regulatory data. Disclosure creates false validity impression with unlimited liability.</p>
+        </div>
+        <div class="risk-card high">
+          <div class="risk-icon">📋</div>
+          <h3 class="font-semibold text-lg mb-2">DPO Mandate Activated</h3>
+          <p class="text-sm">Sec 12A (effective Jun 2025) requires DPO accountability. This disclosure cannot proceed without DPO sign-off.</p>
+        </div>
+        <div class="risk-card high">
+          <div class="risk-icon">🤝</div>
+          <h3 class="font-semibold text-lg mb-2">Association ≠ Exempt</h3>
+          <p class="text-sm">ROS registration does not exempt from PDPA. Association becomes data processor/joint controller requiring DPA.</p>
+        </div>
+        <div class="risk-card medium">
+          <div class="risk-icon">✅</div>
+          <h3 class="font-semibold text-lg mb-2">Viable Alternatives Exist</h3>
+          <p class="text-sm">Opt-in portal, anonymized stats, or TNB intermediary achieve alumni goals legally. Recommend Option 1 + 2 combo.</p>
+        </div>
+        <div class="risk-card medium">
+          <div class="risk-icon">⏱️</div>
+          <h3 class="font-semibold text-lg mb-2">Deadline Pressure = Red Flag</h3>
+          <p class="text-sm">Tomorrow deadline suggests bypassing compliance. Proper process takes 4-12 weeks. Reject artificial urgency.</p>
+        </div>
+      </div>
+      <div class="card mt-8">
+        <h3 class="font-semibold text-lg mb-4">Leadership Decisions Required</h3>
+        <div class="space-y-3">
+          <div class="p-4 bg-gray-50 rounded border-l-4 border-blue-500">
+            <strong>1. Confirm "No Release" directive</strong> — Authorize formal hold on data transfer pending compliance review.
+          </div>
+          <div class="p-4 bg-gray-50 rounded border-l-4 border-blue-500">
+            <strong>2. Mandate joint risk assessment</strong> — DPO + Legal + Grid Safety + HR to deliver written opinion within 1 week.
+          </div>
+          <div class="p-4 bg-gray-50 rounded border-l-4 border-blue-500">
+            <strong>3. Select preferred alternative</strong> — Opt-in portal (recommended) vs. anonymized stats vs. intermediary model.
+          </div>
+          <div class="p-4 bg-gray-50 rounded border-l-4 border-blue-500">
+            <strong>4. Resource allocation</strong> — Approve portal development or statistical report production budget/timeline.
+          </div>
+          <div class="p-4 bg-gray-50 rounded border-l-4 border-blue-500">
+            <strong>5. Communication to Alumni Dept</strong> — Leadership-backed response explaining compliance requirements and timeline.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 12: Appendix - References -->
+  <div class="slide" id="slide12">
+    <div class="max-w-5xl mx-auto">
+      <div class="slide-header">
+        <h1 class="slide-title">Appendix: Regulatory References</h1>
+        <p class="slide-subtitle">Primary sources for all compliance assertions</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="card">
+          <h3 class="font-semibold mb-3">PDPA Amendment Act 2024 (Act A1727)</h3>
+          <ul class="space-y-2 text-sm text-gray-700">
+            <li>• <a href="https://www.pdp.gov.my/wp-content/uploads/2024/11/Act-A1727.pdf" target="_blank" class="text-blue-600 underline">Full Act PDF</a> (pdp.gov.my)</li>
+            <li>• Commencement dates: <a href="https://www.pdp.gov.my/wp-content/uploads/2024/12/PENETAPAN-TARIKH-PERMULAAN-KUAT-KUASA.pdf" target="_blank" class="text-blue-600 underline">P.U. (B) 522</a></li>
+            <li>• Key sections: 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12A, 12B, 41, 43A, 129</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="font-semibold mb-3">Commissioner Guidelines 2025</h3>
+          <ul class="space-y-2 text-sm text-gray-700">
+            <li>• <a href="https://www.pdp.gov.my/wp-content/uploads/2025/08/GP_DPO_ENG.pdf" target="_blank" class="text-blue-600 underline">DPO Appointment Guideline</a> (25 Feb 2025)</li>
+            <li>• <a href="https://www.pdp.gov.my/wp-content/uploads/2025/08/GP_DBN_ENG.pdf" target="_blank" class="text-blue-600 underline">Data Breach Notification Guideline</a> (25 Feb 2025)</li>
+            <li>• CBPDT Guidelines (29 Apr 2025) — Cross-border transfer framework</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="font-semibold mb-3">Safety & Electrical Regulations</h3>
+          <ul class="space-y-2 text-sm text-gray-700">
+            <li>• Electricity Supply Act 1990 (Act 447)</li>
+            <li>• ST Regulations 1994 (Chargeman/Wireman licensing)</li>
+            <li>• Electricity Supply (Competency) Regulations 2010</li>
+            <li>• Occupational Safety & Health Act 1994 (Act 514)</li>
+            <li>• DOSH/JKKP — Pressure vessel, steam, ICE certifications</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="font-semibold mb-3">Legal Commentary</h3>
+          <ul class="space-y-2 text-sm text-gray-700">
+            <li>• <a href="https://www.mayerbrown.com/en/insights/publications/2025/07/from-legislative-reform-to-practical-guidance-key-amendments-to-malaysias-pdpa-and-the-launch-of-cross-border-transfer-guidelines" target="_blank" class="text-blue-600 underline">Mayer Brown: Key Amendments Analysis</a></li>
+            <li>• <a href="https://www.legal500.com/intelligence/malaysia/privacy/from-legislative-reform-to-practical-guidance-key-amendments-to-malaysia's-pdpa-and-the-launch-of-cross-border-transfer-guidelines" target="_blank" class="text-blue-600 underline">Legal 500: Practical Guidance</a></li>
+            <li>• <a href="https://www.dataprotectionreport.com/2025/01/new-horizons-in-data-protection-malaysias-personal-data-protection-amendment-act-2024/" target="_blank" class="text-blue-600 underline">Data Protection Report: Commencement Timeline</a></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="font-semibold mb-3">Engineering / Technologist Acts</h3>
+          <ul class="space-y-2 text-sm text-gray-700">
+            <li>• <a href="https://bem.org.my/landing/register" target="_blank" class="text-blue-600 underline">BEM Registration & Renewal</a> (Act 138)</li>
+            <li>• <a href="https://crr.kkr.gov.my/sites/default/files/2024-02/ACT2015.pdf" target="_blank" class="text-blue-600 underline">Registration of Engineers Act 1967 (full text)</a></li>
+            <li>• <a href="https://lom.agc.gov.my/ilims/upload/portal/akta/LOM/EN/Act%20768%20online%20version%202020.pdf" target="_blank" class="text-blue-600 underline">Technologists and Technicians Act 2015 (Act 768)</a></li>
+            <li>• <a href="https://www.mbot.org.my/renewal-cpd/renewal" target="_blank" class="text-blue-600 underline">MBOT Renewal & CPD Requirements</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="slide-counter" id="slideCounter">1 / 12</div>
+  <div class="nav">
+    <button class="nav-btn" id="prevBtn" disabled>Previous</button>
+    <button class="nav-btn" id="nextBtn">Next</button>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer-bar">
+    <span>PDPA Compliance Alert — Alumni Data Request | Classification: Internal Restricted</span>
+    <span>Prepared for Senior Management Review | <span id="footerDate"></span></span>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const counter = document.getElementById('slideCounter');
+    let currentSlide = 0;
+    const totalSlides = 12;
+
+    // Set dates
+    const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    document.getElementById('currentDate').textContent = today;
+    document.getElementById('footerDate').textContent = today;
+
+    function showSlide(index) {
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === index);
+      });
+      currentSlide = index;
+      counter.textContent = `${index + 1} / ${totalSlides}`;
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === totalSlides - 1;
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (currentSlide > 0) showSlide(currentSlide - 1);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentSlide < totalSlides - 1) showSlide(currentSlide + 1);
+    });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') prevBtn.click();
+      if (e.key === 'ArrowRight') nextBtn.click();
+      if (e.key >= '1' && e.key <= '9') {
+        const num = parseInt(e.key) - 1;
+        if (num < totalSlides) showSlide(num);
+      }
+      if (e.key === '0') showSlide(10); // Slide 11
+      if (e.key === '-') showSlide(11); // Slide 12 (minus key)
+    });
+
+    // Touch swipe support
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+    document.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].clientX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) nextBtn.click(); else prevBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>

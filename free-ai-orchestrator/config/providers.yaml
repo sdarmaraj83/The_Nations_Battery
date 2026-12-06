@@ -1,0 +1,221 @@
+# Free-Tier Provider Configuration
+# All services configured for $0/month operation
+
+llm_providers:
+  kilo_gateway:
+    enabled: true
+    type: "kilo_cli"
+    models:
+      - "gpt-4o-mini"
+      - "claude-3.5-sonnet"
+      - "gemini-1.5-flash"
+      - "llama-3.1-70b"
+    cost: "free (with Kilo account)"
+    limits: "fair use"
+
+  groq:
+    enabled: true
+    type: "openai_compatible"
+    base_url: "https://api.groq.com/openai/v1"
+    api_key_env: "GROQ_API_KEY"
+    models:
+      - name: "llama-3.1-70b-versatile"
+        tier: "fast"
+        max_tokens: 8192
+      - name: "llama-3.1-8b-instant"
+        tier: "fastest"
+        max_tokens: 8192
+      - name: "mixtral-8x7b-32768"
+        tier: "balanced"
+        max_tokens: 32768
+    cost: "free"
+    limits: "14,400 req/day, 30 RPM, 6K TPM"
+
+  together:
+    enabled: true
+    type: "openai_compatible"
+    base_url: "https://api.together.xyz/v1"
+    api_key_env: "TOGETHER_API_KEY"
+    models:
+      - name: "meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo"
+        tier: "smart"
+        max_tokens: 4096
+      - name: "meta-llama/Meta-Llama-3.1-405B-Instruct-Turbo"
+        tier: "smartest"
+        max_tokens: 4096
+    cost: "$1 credit free"
+    limits: "~1M tokens"
+
+  openrouter:
+    enabled: true
+    type: "openai_compatible"
+    base_url: "https://openrouter.ai/api/v1"
+    api_key_env: "OPENROUTER_API_KEY"
+    models:
+      - name: "meta-llama/llama-3.1-70b-instruct:free"
+        tier: "free"
+        max_tokens: 4096
+      - name: "google/gemma-2-9b-it:free"
+        tier: "free"
+        max_tokens: 8192
+    cost: "free (rate limited)"
+    limits: "~100 req/day"
+
+  ollama:
+    enabled: true
+    type: "openai_compatible"
+    base_url: "http://localhost:11434/v1"
+    api_key_env: "OLLAMA_API_KEY"
+    models:
+      - name: "llama3.1:70b"
+        tier: "local"
+        max_tokens: 8192
+      - name: "qwen2.5:72b"
+        tier: "local"
+        max_tokens: 32768
+      - name: "deepseek-r1:70b"
+        tier: "local_reasoning"
+        max_tokens: 32768
+    cost: "free (your hardware)"
+    limits: "unlimited"
+
+embedding_providers:
+  jina:
+    enabled: true
+    type: "jina"
+    api_key_env: "JINA_API_KEY"
+    model: "jina-embeddings-v3"
+    dimensions: 1024
+    cost: "free"
+    limits: "1M tokens/month"
+
+  voyage:
+    enabled: true
+    type: "voyage"
+    api_key_env: "VOYAGE_API_KEY"
+    model: "voyage-3"
+    dimensions: 1024
+    cost: "free (one-time)"
+    limits: "200M tokens"
+
+  local_minilm:
+    enabled: true
+    type: "sentence_transformers"
+    model: "all-MiniLM-L6-v2"
+    dimensions: 384
+    cost: "free"
+    limits: "unlimited"
+
+vector_databases:
+  qdrant_cloud:
+    enabled: true
+    type: "qdrant"
+    url_env: "QDRANT_URL"
+    api_key_env: "QDRANT_API_KEY"
+    cost: "free"
+    limits: "1GB RAM (~1M vectors @ 768-dim)"
+
+  chroma_local:
+    enabled: true
+    type: "chroma"
+    path: "./data/chroma"
+    cost: "free"
+    limits: "unlimited (disk)"
+
+orchestration:
+  prefect_cloud:
+    enabled: true
+    type: "prefect"
+    api_key_env: "PREFECT_API_KEY"
+    account_env: "PREFECT_ACCOUNT_ID"
+    workspace_env: "PREFECT_WORKSPACE_ID"
+    cost: "free"
+    limits: "20,000 task runs/month"
+
+  prefect_local:
+    enabled: true
+    type: "prefect_local"
+    cost: "free"
+    limits: "unlimited"
+
+databases:
+  supabase:
+    enabled: true
+    type: "postgres"
+    url_env: "DATABASE_URL"
+    cost: "free"
+    limits: "500MB DB, 1GB files, 2GB bandwidth"
+
+  sqlite_local:
+    enabled: true
+    type: "sqlite"
+    path: "./data/app.db"
+    cost: "free"
+    limits: "unlimited"
+
+cache_queue:
+  upstash:
+    enabled: true
+    type: "redis"
+    url_env: "UPSTASH_REDIS_URL"
+    cost: "free"
+    limits: "10K req/day, 256MB"
+
+search:
+  meilisearch:
+    enabled: true
+    type: "meilisearch"
+    url_env: "MEILISEARCH_URL"
+    api_key_env: "MEILISEARCH_KEY"
+    cost: "free"
+    limits: "10K docs, 100MB"
+
+observability:
+  langfuse_local:
+    enabled: true
+    type: "langfuse"
+    docker_compose: true
+    cost: "free (self-hosted)"
+    limits: "unlimited"
+
+evaluation:
+  kilo_eval:
+    enabled: true
+    type: "kilo_eval"
+    config_path: "./eval/rules.yaml"
+    cost: "free"
+    limits: "unlimited"
+
+chains:
+  llm_fast:
+    - "groq:llama-3.1-70b-versatile"
+    - "together:meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo"
+    - "openrouter:meta-llama/llama-3.1-70b-instruct:free"
+    - "ollama:llama3.1:70b"
+
+  llm_smart:
+    - "together:meta-llama/Meta-Llama-3.1-405B-Instruct-Turbo"
+    - "groq:mixtral-8x7b-32768"
+    - "openrouter:google/gemma-2-9b-it:free"
+    - "ollama:qwen2.5:72b"
+
+  llm_reasoning:
+    - "ollama:deepseek-r1:70b"
+    - "together:meta-llama/Meta-Llama-3.1-405B-Instruct-Turbo"
+
+  llm_local_only:
+    - "ollama:llama3.1:70b"
+    - "ollama:qwen2.5:72b"
+
+  embeddings_default:
+    - "voyage:voyage-3"
+    - "jina:jina-embeddings-v3"
+    - "local_minilm:all-MiniLM-L6-v2"
+
+  vector_db_default:
+    - "qdrant_cloud"
+    - "chroma_local"
+
+  orchestration_default:
+    - "prefect_cloud"
+    - "prefect_local"

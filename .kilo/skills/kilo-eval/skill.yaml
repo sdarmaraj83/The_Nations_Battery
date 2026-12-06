@@ -1,0 +1,17 @@
+name: kilo-eval
+version: 0.1.0
+description: Global evaluation harness for Kilo responses - runs deterministic validators + LLM judges on every output
+author: User
+entry_point: main.py
+commands:
+  - eval
+  - evaluate
+  - ask
+requirements:
+  - pyyaml>=6.0
+  - openai>=1.0
+  - rich>=13.0
+config:
+  config_file: config/rules.yaml
+  env_vars:
+    - OPENAI_API_KEY
